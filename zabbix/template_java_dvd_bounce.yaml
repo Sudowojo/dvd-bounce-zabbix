@@ -1,0 +1,1094 @@
+zabbix_export:
+  version: '7.0'
+  template_groups:
+    - uuid: 7e9e410720464f608b53de4b1e363a81
+      name: Templates/Applications
+  templates:
+    - uuid: eca3c204a4874ab0ac575988c153e70c
+      template: 'Java DVD Bounce by ATS'
+      name: 'Java DVD Bounce by ATS'
+      description: |
+        Monitors the ATS Group DVD Bounce demo application via JMX.
+        Covers custom simulation MBeans (bounce counters, corner hits, velocity)
+        plus standard JVM metrics (memory, GC, threading, class loading).
+        JMX object: com.atsgroup.dvdbounce:type=Simulation,name=DvdBounce
+      vendor:
+        name: 'ATS Group'
+        version: '1.0'
+      groups:
+        - name: Templates/Applications
+      items:
+        - uuid: bb5c14668ea04e748187b6f95b4943b9
+          name: 'Simulation: Bounce rate'
+          type: JMX
+          key: 'jmx["com.atsgroup.dvdbounce:type=Simulation,name=DvdBounce","BounceRate"]'
+          value_type: FLOAT
+          units: /s
+          username: '{$JMX.USER}'
+          password: '{$JMX.PASSWORD}'
+          description: 'Bounces per second over a rolling 10-second window.'
+          jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+          tags:
+            - tag: component
+              value: simulation
+            - tag: template
+              value: dvd
+        - uuid: 3eb32c38e7cc4a20a5a30843e8cf8f4e
+          name: 'Simulation: Corner hit ratio'
+          type: JMX
+          key: 'jmx["com.atsgroup.dvdbounce:type=Simulation,name=DvdBounce","CornerHitRatio"]'
+          value_type: FLOAT
+          units: '%'
+          username: '{$JMX.USER}'
+          password: '{$JMX.PASSWORD}'
+          description: 'Corner hits as a percentage of total bounces.'
+          jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+          tags:
+            - tag: component
+              value: simulation
+            - tag: template
+              value: dvd
+        - uuid: cd90a24c77b744cc983dc5102cd0be86
+          name: 'Simulation: Corner hits'
+          type: JMX
+          key: 'jmx["com.atsgroup.dvdbounce:type=Simulation,name=DvdBounce","CornerHits"]'
+          username: '{$JMX.USER}'
+          password: '{$JMX.PASSWORD}'
+          description: 'Number of times the logo has hit two walls simultaneously (a true corner). Rare event — persisted to MariaDB.'
+          jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+          tags:
+            - tag: component
+              value: simulation
+            - tag: template
+              value: dvd
+          triggers:
+            - uuid: b94287aa54b146cfadf0d22093aa8f5e
+              expression: 'change(/Java DVD Bounce by ATS/jmx["com.atsgroup.dvdbounce:type=Simulation,name=DvdBounce","CornerHits"])=1'
+              name: 'DVD Bounce: Corner hit! Total corners: {ITEM.VALUE}'
+              priority: INFO
+              manual_close: 'YES'
+              tags:
+                - tag: scope
+                  value: notice
+        - uuid: a7f1cc5a4fed4de19e55968fa1889eb6
+          name: 'Simulation: Wall hits - Bottom'
+          type: JMX
+          key: 'jmx["com.atsgroup.dvdbounce:type=Simulation,name=DvdBounce","HitsBottom"]'
+          username: '{$JMX.USER}'
+          password: '{$JMX.PASSWORD}'
+          description: 'Number of times the logo has hit the bottom wall.'
+          jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+          tags:
+            - tag: component
+              value: simulation
+            - tag: template
+              value: dvd
+            - tag: wall
+              value: bottom
+        - uuid: 76f3169011d44fa38cbb79a509d59e33
+          name: 'Simulation: Wall hits - Left'
+          type: JMX
+          key: 'jmx["com.atsgroup.dvdbounce:type=Simulation,name=DvdBounce","HitsLeft"]'
+          username: '{$JMX.USER}'
+          password: '{$JMX.PASSWORD}'
+          description: 'Number of times the logo has hit the left wall.'
+          jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+          tags:
+            - tag: component
+              value: simulation
+            - tag: template
+              value: dvd
+            - tag: wall
+              value: left
+        - uuid: 4a1c60d3bd4e480aba67d4f9c39dbc51
+          name: 'Simulation: Wall hits - Right'
+          type: JMX
+          key: 'jmx["com.atsgroup.dvdbounce:type=Simulation,name=DvdBounce","HitsRight"]'
+          username: '{$JMX.USER}'
+          password: '{$JMX.PASSWORD}'
+          description: 'Number of times the logo has hit the right wall.'
+          jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+          tags:
+            - tag: component
+              value: simulation
+            - tag: template
+              value: dvd
+            - tag: wall
+              value: right
+        - uuid: e2e1b7827fab4639b437d7a7a1a2c501
+          name: 'Simulation: Wall hits - Top'
+          type: JMX
+          key: 'jmx["com.atsgroup.dvdbounce:type=Simulation,name=DvdBounce","HitsTop"]'
+          username: '{$JMX.USER}'
+          password: '{$JMX.PASSWORD}'
+          description: 'Number of times the logo has hit the top wall.'
+          jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+          tags:
+            - tag: component
+              value: simulation
+            - tag: template
+              value: dvd
+            - tag: wall
+              value: top
+        - uuid: ee3213eb58d44bb1b0d08f194ff29ae4
+          name: 'Simulation: Logo position X'
+          type: JMX
+          key: 'jmx["com.atsgroup.dvdbounce:type=Simulation,name=DvdBounce","LogoX"]'
+          username: '{$JMX.USER}'
+          password: '{$JMX.PASSWORD}'
+          description: 'Current horizontal position of the logo top-left corner (0–600 virtual pixels).'
+          jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+          tags:
+            - tag: component
+              value: simulation
+            - tag: template
+              value: dvd
+        - uuid: 9720eeb06bd84815a60ca776bc0502a3
+          name: 'Simulation: Logo position Y'
+          type: JMX
+          key: 'jmx["com.atsgroup.dvdbounce:type=Simulation,name=DvdBounce","LogoY"]'
+          username: '{$JMX.USER}'
+          password: '{$JMX.PASSWORD}'
+          description: 'Current vertical position of the logo top-left corner (0–500 virtual pixels).'
+          jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+          tags:
+            - tag: component
+              value: simulation
+            - tag: template
+              value: dvd
+        - uuid: 65b65a0fc0264b3b98bb052d18de7757
+          name: 'Simulation: Uptime'
+          type: JMX
+          key: 'jmx["com.atsgroup.dvdbounce:type=Simulation,name=DvdBounce","SimulationUptimeMs"]'
+          units: ms
+          username: '{$JMX.USER}'
+          password: '{$JMX.PASSWORD}'
+          description: 'Milliseconds since the simulation thread last started (resets on service restart).'
+          jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+          tags:
+            - tag: component
+              value: simulation
+            - tag: template
+              value: dvd
+        - uuid: d73c228900824249837aed475e03b6be
+          name: 'Simulation: Total bounces'
+          type: JMX
+          key: 'jmx["com.atsgroup.dvdbounce:type=Simulation,name=DvdBounce","TotalBounces"]'
+          username: '{$JMX.USER}'
+          password: '{$JMX.PASSWORD}'
+          description: 'Total number of wall hits since the application started (persisted across restarts).'
+          jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+          tags:
+            - tag: component
+              value: simulation
+            - tag: template
+              value: dvd
+        - uuid: c89273690fce43c4871a87d5b25cbdf1
+          name: 'Simulation: Logo velocity X'
+          type: JMX
+          key: 'jmx["com.atsgroup.dvdbounce:type=Simulation,name=DvdBounce","VelocityX"]'
+          value_type: FLOAT
+          units: px/tick
+          username: '{$JMX.USER}'
+          password: '{$JMX.PASSWORD}'
+          description: 'Current horizontal velocity of the logo in pixels per simulation tick.'
+          jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+          tags:
+            - tag: component
+              value: simulation
+            - tag: template
+              value: dvd
+        - uuid: 2be7e52a939542749f37f3afc82bdc7c
+          name: 'Simulation: Logo velocity Y'
+          type: JMX
+          key: 'jmx["com.atsgroup.dvdbounce:type=Simulation,name=DvdBounce","VelocityY"]'
+          value_type: FLOAT
+          units: px/tick
+          username: '{$JMX.USER}'
+          password: '{$JMX.PASSWORD}'
+          description: 'Current vertical velocity of the logo in pixels per simulation tick.'
+          jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+          tags:
+            - tag: component
+              value: simulation
+            - tag: template
+              value: dvd
+        - uuid: 96d2cdeb4d7341fabf92cdc5054027bf
+          name: 'ClassLoading: Loaded class count'
+          type: JMX
+          key: 'jmx["java.lang:type=ClassLoading","LoadedClassCount"]'
+          username: '{$JMX.USER}'
+          password: '{$JMX.PASSWORD}'
+          description: 'Number of classes currently loaded in the JVM.'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 10m
+          jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+          tags:
+            - tag: component
+              value: class
+            - tag: template
+              value: dvd
+        - uuid: 61fc38a5bc63469490560c78eb2417e2
+          name: 'ClassLoading: Total loaded class count'
+          type: JMX
+          key: 'jmx["java.lang:type=ClassLoading","TotalLoadedClassCount"]'
+          username: '{$JMX.USER}'
+          password: '{$JMX.PASSWORD}'
+          description: 'Total number of classes loaded since JVM startup.'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 10m
+          jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+          tags:
+            - tag: component
+              value: class
+            - tag: template
+              value: dvd
+        - uuid: 721c00d91c1e424dba970d81b4a755fa
+          name: 'ClassLoading: Unloaded class count'
+          type: JMX
+          key: 'jmx["java.lang:type=ClassLoading","UnloadedClassCount"]'
+          username: '{$JMX.USER}'
+          password: '{$JMX.PASSWORD}'
+          description: 'Total number of classes unloaded since JVM startup.'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 10m
+          jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+          tags:
+            - tag: component
+              value: class
+            - tag: template
+              value: dvd
+        - uuid: b2e5b621e9d64f37a86cf7162f2122c8
+          name: 'Compilation: Name of the current JIT compiler'
+          type: JMX
+          key: 'jmx["java.lang:type=Compilation","Name"]'
+          value_type: CHAR
+          trends: '0'
+          username: '{$JMX.USER}'
+          password: '{$JMX.PASSWORD}'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 30m
+          jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+          tags:
+            - tag: component
+              value: compilation
+            - tag: template
+              value: dvd
+          triggers:
+            - uuid: 968eae11ab05468890529d971d2a5ec6
+              expression: 'find(/Java DVD Bounce by ATS/jmx["java.lang:type=Compilation","Name"],,"like","Client")=1'
+              name: 'Java DVD Bounce by ATS: Compilation: {HOST.NAME} uses suboptimal JIT compiler'
+              priority: INFO
+              manual_close: 'YES'
+              tags:
+                - tag: scope
+                  value: notice
+        - uuid: 468cb36ccd684d799a0752db13ffd19f
+          name: 'Compilation: Accumulated time spent'
+          type: JMX
+          key: 'jmx["java.lang:type=Compilation","TotalCompilationTime"]'
+          value_type: FLOAT
+          units: s
+          username: '{$JMX.USER}'
+          password: '{$JMX.PASSWORD}'
+          description: 'Approximate accumulated elapsed time spent in JIT compilation, in seconds.'
+          preprocessing:
+            - type: MULTIPLIER
+              parameters:
+                - '0.001'
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 10m
+          jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+          tags:
+            - tag: component
+              value: compilation
+            - tag: template
+              value: dvd
+        - uuid: 4660a84a507d40acaea99af71f682411
+          name: 'Memory: Heap memory committed'
+          type: JMX
+          key: 'jmx["java.lang:type=Memory","HeapMemoryUsage.committed"]'
+          units: B
+          username: '{$JMX.USER}'
+          password: '{$JMX.PASSWORD}'
+          description: 'Current heap memory allocated. Guaranteed available to the JVM.'
+          jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+          tags:
+            - tag: component
+              value: memory
+            - tag: template
+              value: dvd
+        - uuid: 0df920a51cdd41fc87652270bf51b710
+          name: 'Memory: Heap memory maximum size'
+          type: JMX
+          key: 'jmx["java.lang:type=Memory","HeapMemoryUsage.max"]'
+          value_type: FLOAT
+          units: B
+          username: '{$JMX.USER}'
+          password: '{$JMX.PASSWORD}'
+          description: 'Maximum heap memory that can be used. Set by -Xmx (256m in this app).'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 10m
+          jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+          tags:
+            - tag: component
+              value: memory
+            - tag: template
+              value: dvd
+        - uuid: ba451ce8d4dd4e389e74089d14d57c41
+          name: 'Memory: Heap memory used'
+          type: JMX
+          key: 'jmx["java.lang:type=Memory","HeapMemoryUsage.used"]'
+          units: B
+          username: '{$JMX.USER}'
+          password: '{$JMX.PASSWORD}'
+          description: 'Current heap memory in use.'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 10m
+          jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+          tags:
+            - tag: component
+              value: memory
+            - tag: template
+              value: dvd
+        - uuid: 45e0d85abc0141758205d3baa02c1a41
+          name: 'Memory: Non-Heap memory committed'
+          type: JMX
+          key: 'jmx["java.lang:type=Memory","NonHeapMemoryUsage.committed"]'
+          units: B
+          username: '{$JMX.USER}'
+          password: '{$JMX.PASSWORD}'
+          description: 'Current non-heap memory allocated (metaspace, code cache, etc.).'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 10m
+          jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+          tags:
+            - tag: component
+              value: memory
+            - tag: template
+              value: dvd
+        - uuid: 37e912e2e7834b2a959619b9b6785c84
+          name: 'Memory: Non-Heap memory maximum size'
+          type: JMX
+          key: 'jmx["java.lang:type=Memory","NonHeapMemoryUsage.max"]'
+          value_type: FLOAT
+          units: B
+          username: '{$JMX.USER}'
+          password: '{$JMX.PASSWORD}'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 10m
+          jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+          tags:
+            - tag: component
+              value: memory
+            - tag: template
+              value: dvd
+        - uuid: 93fbe3ff82f742c6878d8a873902b661
+          name: 'Memory: Non-Heap memory used'
+          type: JMX
+          key: 'jmx["java.lang:type=Memory","NonHeapMemoryUsage.used"]'
+          units: B
+          username: '{$JMX.USER}'
+          password: '{$JMX.PASSWORD}'
+          description: 'Current non-heap memory in use.'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 10m
+          jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+          tags:
+            - tag: component
+              value: memory
+            - tag: template
+              value: dvd
+        - uuid: ef8cdefa533e4e0faf62aa69bfdc193b
+          name: 'Memory: Object pending finalization count'
+          type: JMX
+          key: 'jmx["java.lang:type=Memory","ObjectPendingFinalizationCount"]'
+          username: '{$JMX.USER}'
+          password: '{$JMX.PASSWORD}'
+          description: 'Approximate number of objects pending finalization.'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 10m
+          jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+          tags:
+            - tag: component
+              value: memory
+            - tag: template
+              value: dvd
+        - uuid: b89ce016751b4889913de348f23f3fe1
+          name: 'OperatingSystem: File descriptors maximum count'
+          type: JMX
+          key: 'jmx["java.lang:type=OperatingSystem","MaxFileDescriptorCount"]'
+          username: '{$JMX.USER}'
+          password: '{$JMX.PASSWORD}'
+          description: 'OS-level maximum number of file descriptors allowed for this process.'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 10m
+          jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+          tags:
+            - tag: component
+              value: os
+            - tag: template
+              value: dvd
+        - uuid: d3361beb8cf54639b9b4282f794db82d
+          name: 'OperatingSystem: File descriptors opened'
+          type: JMX
+          key: 'jmx["java.lang:type=OperatingSystem","OpenFileDescriptorCount"]'
+          username: '{$JMX.USER}'
+          password: '{$JMX.PASSWORD}'
+          description: 'Current open file descriptor count. If this reaches max, the app will throw IOException.'
+          jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+          tags:
+            - tag: component
+              value: os
+            - tag: template
+              value: dvd
+        - uuid: 6d7c535116db4166b05d54e8071854b7
+          name: 'OperatingSystem: Process CPU load'
+          type: JMX
+          key: 'jmx["java.lang:type=OperatingSystem","ProcessCpuLoad"]'
+          value_type: FLOAT
+          units: '%'
+          username: '{$JMX.USER}'
+          password: '{$JMX.PASSWORD}'
+          description: 'CPU load for this JVM process.'
+          preprocessing:
+            - type: MULTIPLIER
+              parameters:
+                - '100'
+          jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+          tags:
+            - tag: component
+              value: os
+            - tag: template
+              value: dvd
+          triggers:
+            - uuid: 28365f13c5e141dca4cf1ab464c16309
+              expression: 'min(/Java DVD Bounce by ATS/jmx["java.lang:type=OperatingSystem","ProcessCpuLoad"],{$JMX.CPU.LOAD.TIME})>{$JMX.CPU.LOAD.MAX}'
+              name: 'Java DVD Bounce by ATS: OperatingSystem: Process CPU load is high'
+              event_name: 'Java DVD Bounce by ATS: Process CPU load more than {$JMX.CPU.LOAD.MAX}% for {$JMX.CPU.LOAD.TIME}'
+              priority: AVERAGE
+              tags:
+                - tag: scope
+                  value: capacity
+        - uuid: 74441dbbdebf4bd1aed35907ec4be5b8
+          name: 'Runtime: JVM uptime'
+          type: JMX
+          key: 'jmx["java.lang:type=Runtime","Uptime"]'
+          units: s
+          username: '{$JMX.USER}'
+          password: '{$JMX.PASSWORD}'
+          description: 'JVM uptime in seconds.'
+          preprocessing:
+            - type: MULTIPLIER
+              parameters:
+                - '0.001'
+          jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+          tags:
+            - tag: component
+              value: runtime
+            - tag: template
+              value: dvd
+          triggers:
+            - uuid: 4056f88341b74c47ae8aa9228644fbad
+              expression: 'nodata(/Java DVD Bounce by ATS/jmx["java.lang:type=Runtime","Uptime"],5m)=1'
+              name: 'Java DVD Bounce by ATS: JVM is not reachable'
+              priority: AVERAGE
+              manual_close: 'YES'
+              tags:
+                - tag: scope
+                  value: availability
+        - uuid: 45640057c30748e293b39888b9d654be
+          name: 'Runtime: JVM name'
+          type: JMX
+          key: 'jmx["java.lang:type=Runtime","VmName"]'
+          delay: 1h
+          value_type: CHAR
+          trends: '0'
+          username: '{$JMX.USER}'
+          password: '{$JMX.PASSWORD}'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 30m
+          jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+          tags:
+            - tag: component
+              value: runtime
+            - tag: template
+              value: dvd
+          triggers:
+            - uuid: 539b019006f7429a932fe88c372068c4
+              expression: 'find(/Java DVD Bounce by ATS/jmx["java.lang:type=Runtime","VmName"],,"like","Server")<>1'
+              name: 'Java DVD Bounce by ATS: Runtime: {HOST.NAME} runs suboptimal VM type'
+              priority: INFO
+              manual_close: 'YES'
+              tags:
+                - tag: scope
+                  value: notice
+        - uuid: 626ef13e8eb543598a7f932613e9e47d
+          name: 'Runtime: JVM version'
+          type: JMX
+          key: 'jmx["java.lang:type=Runtime","VmVersion"]'
+          delay: 1h
+          value_type: CHAR
+          trends: '0'
+          username: '{$JMX.USER}'
+          password: '{$JMX.PASSWORD}'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 30m
+          jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+          tags:
+            - tag: component
+              value: runtime
+            - tag: template
+              value: dvd
+        - uuid: c51dcc2c5e6b432dae6b1dd293d306bc
+          name: 'Threading: Daemon thread count'
+          type: JMX
+          key: 'jmx["java.lang:type=Threading","DaemonThreadCount"]'
+          username: '{$JMX.USER}'
+          password: '{$JMX.PASSWORD}'
+          description: 'Number of daemon threads running (includes bounce-sim, Jetty I/O, HikariCP pool threads).'
+          preprocessing:
+            - type: DISCARD_UNCHANGED_HEARTBEAT
+              parameters:
+                - 10m
+          jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+          tags:
+            - tag: component
+              value: threading
+            - tag: template
+              value: dvd
+        - uuid: c3df646791004bf697b4b37525926a6a
+          name: 'Threading: Peak thread count'
+          type: JMX
+          key: 'jmx["java.lang:type=Threading","PeakThreadCount"]'
+          username: '{$JMX.USER}'
+          password: '{$JMX.PASSWORD}'
+          description: 'Maximum number of threads running simultaneously since JVM start or last peak reset.'
+          jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+          tags:
+            - tag: component
+              value: threading
+            - tag: template
+              value: dvd
+        - uuid: 63d21aa183d245198b0272d667d06450
+          name: 'Threading: Thread count'
+          type: JMX
+          key: 'jmx["java.lang:type=Threading","ThreadCount"]'
+          username: '{$JMX.USER}'
+          password: '{$JMX.PASSWORD}'
+          description: 'Current live thread count.'
+          jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+          tags:
+            - tag: component
+              value: threading
+            - tag: template
+              value: dvd
+        - uuid: d196488c8a6d4f28a54f88cf594faf91
+          name: 'Threading: Total started thread count'
+          type: JMX
+          key: 'jmx["java.lang:type=Threading","TotalStartedThreadCount"]'
+          username: '{$JMX.USER}'
+          password: '{$JMX.PASSWORD}'
+          description: 'Total threads started since JVM launch.'
+          jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+          tags:
+            - tag: component
+              value: threading
+            - tag: template
+              value: dvd
+      discovery_rules:
+        - uuid: f33589fe2c6149dbba060400bb9d0a81
+          name: 'Garbage collector discovery'
+          type: JMX
+          key: 'jmx.discovery["beans","java.lang:name=*,type=GarbageCollector"]'
+          delay: 4h
+          username: '{$JMX.USER}'
+          password: '{$JMX.PASSWORD}'
+          description: 'Discovers GC beans (G1 Young Generation, G1 Old Generation, etc.).'
+          item_prototypes:
+            - uuid: 5a9280cb342e489b8dff890d26e491d0
+              name: 'GarbageCollector: {#JMXNAME} collections per second'
+              type: JMX
+              key: 'jmx["java.lang:name={#JMXNAME},type=GarbageCollector","CollectionCount"]'
+              value_type: FLOAT
+              username: '{$JMX.USER}'
+              password: '{$JMX.PASSWORD}'
+              description: 'GC collections per second.'
+              preprocessing:
+                - type: CHANGE_PER_SECOND
+                  parameters:
+                    - ''
+              jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+              tags:
+                - tag: collection
+                  value: '{#JMXNAME}'
+                - tag: component
+                  value: garbage-collector
+                - tag: template
+                  value: dvd
+            - uuid: 5303a008ee814c2faeb2771398c8057c
+              name: 'GarbageCollector: {#JMXNAME} accumulated time in collection'
+              type: JMX
+              key: 'jmx["java.lang:name={#JMXNAME},type=GarbageCollector","CollectionTime"]'
+              value_type: FLOAT
+              units: s
+              username: '{$JMX.USER}'
+              password: '{$JMX.PASSWORD}'
+              description: 'Approximate accumulated GC elapsed time in seconds.'
+              preprocessing:
+                - type: MULTIPLIER
+                  parameters:
+                    - '0.001'
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 10m
+              jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+              tags:
+                - tag: collection
+                  value: '{#JMXNAME}'
+                - tag: component
+                  value: garbage-collector
+                - tag: template
+                  value: dvd
+          graph_prototypes:
+            - uuid: 0606e9c3b29247fcbfb437a8af367672
+              name: 'GarbageCollector: {#JMXNAME} collections per second'
+              graph_items:
+                - color: 199C0D
+                  item:
+                    host: 'Java DVD Bounce by ATS'
+                    key: 'jmx["java.lang:name={#JMXNAME},type=GarbageCollector","CollectionCount"]'
+          jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+        - uuid: e1d82c49827a413dabc344f82753cad4
+          name: 'Memory pool discovery'
+          type: JMX
+          key: 'jmx.discovery["beans","java.lang:name=*,type=MemoryPool"]'
+          delay: 4h
+          username: '{$JMX.USER}'
+          password: '{$JMX.PASSWORD}'
+          filter:
+            conditions:
+              - macro: '{#JMXNAME}'
+                value: '{$JMX.MEM.POOL.NAME.MATCHES}'
+                formulaid: A
+          description: 'Discovers memory pool beans matching the name filter macro.'
+          item_prototypes:
+            - uuid: 8f80f6e99cad46869064896f8e8609ed
+              name: 'Memory pool: {#JMXNAME} committed'
+              type: JMX
+              key: 'jmx["java.lang:name={#JMXNAME},type=MemoryPool","Usage.committed"]'
+              units: B
+              username: '{$JMX.USER}'
+              password: '{$JMX.PASSWORD}'
+              description: 'Current committed memory for this pool.'
+              preprocessing:
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 10m
+              jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+              tags:
+                - tag: component
+                  value: memory
+                - tag: pool
+                  value: '{#JMXNAME}'
+                - tag: template
+                  value: dvd
+            - uuid: 11e7d6c597e74d39886593c51135c69f
+              name: 'Memory pool: {#JMXNAME} maximum size'
+              type: JMX
+              key: 'jmx["java.lang:name={#JMXNAME},type=MemoryPool","Usage.max"]'
+              value_type: FLOAT
+              units: B
+              username: '{$JMX.USER}'
+              password: '{$JMX.PASSWORD}'
+              preprocessing:
+                - type: DISCARD_UNCHANGED_HEARTBEAT
+                  parameters:
+                    - 10m
+              jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+              tags:
+                - tag: component
+                  value: memory
+                - tag: pool
+                  value: '{#JMXNAME}'
+                - tag: template
+                  value: dvd
+            - uuid: 4f71c5d9b5d645eaa672512ea31a0f0f
+              name: 'Memory pool: {#JMXNAME} used'
+              type: JMX
+              key: 'jmx["java.lang:name={#JMXNAME},type=MemoryPool","Usage.used"]'
+              units: B
+              username: '{$JMX.USER}'
+              password: '{$JMX.PASSWORD}'
+              description: 'Current memory usage for this pool.'
+              jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+              tags:
+                - tag: component
+                  value: memory
+                - tag: pool
+                  value: '{#JMXNAME}'
+                - tag: template
+                  value: dvd
+          trigger_prototypes:
+            - uuid: 12d0d47afff0414b8876a4598198e0da
+              expression: 'min(/Java DVD Bounce by ATS/jmx["java.lang:name={#JMXNAME},type=MemoryPool","Usage.used"],{$JMX.MP.USAGE.TIME:"{#JMXNAME}"})>(last(/Java DVD Bounce by ATS/jmx["java.lang:name={#JMXNAME},type=MemoryPool","Usage.max"])*{$JMX.MP.USAGE.MAX:"{#JMXNAME}"}/100) and last(/Java DVD Bounce by ATS/jmx["java.lang:name={#JMXNAME},type=MemoryPool","Usage.max"])>0'
+              name: 'Java DVD Bounce by ATS: Memory pool: {#JMXNAME} usage is high'
+              event_name: 'Java DVD Bounce by ATS: Memory pool: {#JMXNAME} usage more than {$JMX.MP.USAGE.MAX:"{#JMXNAME}"}% for {$JMX.MP.USAGE.TIME:"{#JMXNAME}"}'
+              priority: WARNING
+              tags:
+                - tag: scope
+                  value: capacity
+          graph_prototypes:
+            - uuid: e4770826fbf5491399b9c11971c5090e
+              name: 'Memory pool: {#JMXNAME}'
+              graph_items:
+                - color: 199C0D
+                  item:
+                    host: 'Java DVD Bounce by ATS'
+                    key: 'jmx["java.lang:name={#JMXNAME},type=MemoryPool","Usage.max"]'
+                - sortorder: '1'
+                  color: F63100
+                  item:
+                    host: 'Java DVD Bounce by ATS'
+                    key: 'jmx["java.lang:name={#JMXNAME},type=MemoryPool","Usage.committed"]'
+                - sortorder: '2'
+                  color: 00611C
+                  item:
+                    host: 'Java DVD Bounce by ATS'
+                    key: 'jmx["java.lang:name={#JMXNAME},type=MemoryPool","Usage.used"]'
+          jmx_endpoint: 'service:jmx:rmi:///jndi/rmi://{HOST.CONN}:{HOST.PORT}/jmxrmi'
+      tags:
+        - tag: class
+          value: software
+        - tag: target
+          value: java
+        - tag: vendor
+          value: 'ATS Group'
+      macros:
+        - macro: '{$JMX.CPU.LOAD.MAX}'
+          value: '85'
+          description: 'CPU utilization trigger threshold (%).'
+        - macro: '{$JMX.CPU.LOAD.TIME}'
+          value: 5m
+          description: 'Duration CPU utilization must exceed threshold before alerting.'
+        - macro: '{$JMX.FILE.DESCRIPTORS.MAX}'
+          value: '85'
+          description: 'File descriptor usage threshold (%).'
+        - macro: '{$JMX.FILE.DESCRIPTORS.TIME}'
+          value: 3m
+          description: 'Duration FD count must exceed threshold before alerting.'
+        - macro: '{$JMX.HEAP.MEM.USAGE.MAX}'
+          value: '85'
+          description: 'Heap memory utilization trigger threshold (%).'
+        - macro: '{$JMX.HEAP.MEM.USAGE.TIME}'
+          value: 10m
+          description: 'Duration heap usage must exceed threshold before alerting.'
+        - macro: '{$JMX.MEM.POOL.NAME.MATCHES}'
+          value: 'Old Gen|G1|Perm Gen|Code Cache|Tenured Gen'
+          description: 'Regex filter for memory pool discovery.'
+        - macro: '{$JMX.MP.USAGE.MAX}'
+          value: '85'
+          description: 'Memory pool utilization threshold (%). Use context to override per pool.'
+        - macro: '{$JMX.MP.USAGE.TIME}'
+          value: 10m
+          description: 'Duration pool usage must exceed threshold before alerting.'
+        - macro: '{$JMX.NONHEAP.MEM.USAGE.MAX}'
+          value: '85'
+          description: 'Non-heap memory utilization threshold (%).'
+        - macro: '{$JMX.NONHEAP.MEM.USAGE.TIME}'
+          value: 10m
+          description: 'Duration non-heap usage must exceed threshold before alerting.'
+        - macro: '{$JMX.PASSWORD}'
+          description: 'JMX password. Leave blank if authenticate=false.'
+        - macro: '{$JMX.USER}'
+          description: 'JMX username. Leave blank if authenticate=false.'
+      dashboards:
+        - uuid: b20f932173c44c248af24029ef698a08
+          name: 'DVD Bounce: Overview'
+          pages:
+            - name: Simulation
+              widgets:
+                - type: item
+                  name: 'Total Bounces'
+                  width: '18'
+                  height: '3'
+                  fields:
+                    - type: ITEM
+                      name: itemid.0
+                      value:
+                        host: 'Java DVD Bounce by ATS'
+                        key: 'jmx["com.atsgroup.dvdbounce:type=Simulation,name=DvdBounce","TotalBounces"]'
+                    - type: STRING
+                      name: reference
+                      value: DVDAA
+                - type: graph
+                  'y': '3'
+                  width: '36'
+                  height: '5'
+                  fields:
+                    - type: GRAPH
+                      name: graphid.0
+                      value:
+                        host: 'Java DVD Bounce by ATS'
+                        name: 'Simulation: Bounce counters'
+                    - type: STRING
+                      name: reference
+                      value: DVDAE
+                - type: item
+                  name: 'Corner Hits'
+                  x: '18'
+                  width: '18'
+                  height: '3'
+                  fields:
+                    - type: ITEM
+                      name: itemid.0
+                      value:
+                        host: 'Java DVD Bounce by ATS'
+                        key: 'jmx["com.atsgroup.dvdbounce:type=Simulation,name=DvdBounce","CornerHits"]'
+                    - type: STRING
+                      name: reference
+                      value: DVDAB
+                - type: item
+                  name: 'Bounce Rate'
+                  x: '36'
+                  width: '18'
+                  height: '3'
+                  fields:
+                    - type: ITEM
+                      name: itemid.0
+                      value:
+                        host: 'Java DVD Bounce by ATS'
+                        key: 'jmx["com.atsgroup.dvdbounce:type=Simulation,name=DvdBounce","BounceRate"]'
+                    - type: STRING
+                      name: reference
+                      value: DVDAC
+                - type: graph
+                  x: '36'
+                  'y': '3'
+                  width: '36'
+                  height: '5'
+                  fields:
+                    - type: GRAPH
+                      name: graphid.0
+                      value:
+                        host: 'Java DVD Bounce by ATS'
+                        name: 'Simulation: Bounce rate'
+                    - type: STRING
+                      name: reference
+                      value: DVDAF
+                - type: item
+                  name: 'Corner Hit Ratio'
+                  x: '54'
+                  width: '18'
+                  height: '3'
+                  fields:
+                    - type: ITEM
+                      name: itemid.0
+                      value:
+                        host: 'Java DVD Bounce by ATS'
+                        key: 'jmx["com.atsgroup.dvdbounce:type=Simulation,name=DvdBounce","CornerHitRatio"]'
+                    - type: STRING
+                      name: reference
+                      value: DVDAD
+            - name: JVM
+              widgets:
+                - type: graph
+                  width: '36'
+                  height: '5'
+                  fields:
+                    - type: GRAPH
+                      name: graphid.0
+                      value:
+                        host: 'Java DVD Bounce by ATS'
+                        name: 'Threading: Threads'
+                    - type: STRING
+                      name: reference
+                      value: DVDBA
+                - type: graph
+                  'y': '5'
+                  width: '36'
+                  height: '5'
+                  fields:
+                    - type: GRAPH
+                      name: graphid.0
+                      value:
+                        host: 'Java DVD Bounce by ATS'
+                        name: 'OperatingSystem: File descriptors'
+                    - type: STRING
+                      name: reference
+                      value: DVDBC
+                - type: graph
+                  x: '36'
+                  width: '36'
+                  height: '5'
+                  fields:
+                    - type: GRAPH
+                      name: graphid.0
+                      value:
+                        host: 'Java DVD Bounce by ATS'
+                        name: 'ClassLoading: Class loader'
+                    - type: STRING
+                      name: reference
+                      value: DVDBB
+            - name: 'Memory Pools'
+              widgets:
+                - type: graphprototype
+                  width: '72'
+                  height: '15'
+                  fields:
+                    - type: GRAPH_PROTOTYPE
+                      name: graphid.0
+                      value:
+                        host: 'Java DVD Bounce by ATS'
+                        name: 'Memory pool: {#JMXNAME}'
+                    - type: STRING
+                      name: reference
+                      value: DVDCA
+                    - type: INTEGER
+                      name: rows
+                      value: '3'
+            - name: 'Garbage Collectors'
+              widgets:
+                - type: graphprototype
+                  width: '72'
+                  height: '15'
+                  fields:
+                    - type: GRAPH_PROTOTYPE
+                      name: graphid.0
+                      value:
+                        host: 'Java DVD Bounce by ATS'
+                        name: 'GarbageCollector: {#JMXNAME} collections per second'
+                    - type: STRING
+                      name: reference
+                      value: DVDDA
+                    - type: INTEGER
+                      name: rows
+                      value: '3'
+  triggers:
+    - uuid: 9610c9fe9a414cacba4cca1ede8987e9
+      expression: 'min(/Java DVD Bounce by ATS/jmx["java.lang:type=Memory","HeapMemoryUsage.used"],{$JMX.HEAP.MEM.USAGE.TIME})>(last(/Java DVD Bounce by ATS/jmx["java.lang:type=Memory","HeapMemoryUsage.max"])*{$JMX.HEAP.MEM.USAGE.MAX}/100) and last(/Java DVD Bounce by ATS/jmx["java.lang:type=Memory","HeapMemoryUsage.max"])>0'
+      name: 'Java DVD Bounce by ATS: Memory: Heap memory usage is high'
+      event_name: 'Java DVD Bounce by ATS: Heap memory usage more than {$JMX.HEAP.MEM.USAGE.MAX}% for {$JMX.HEAP.MEM.USAGE.TIME}'
+      priority: WARNING
+      tags:
+        - tag: scope
+          value: capacity
+    - uuid: 99de669eded14abda5c9d8f305a5bd71
+      expression: 'min(/Java DVD Bounce by ATS/jmx["java.lang:type=Memory","NonHeapMemoryUsage.used"],{$JMX.NONHEAP.MEM.USAGE.TIME})>(last(/Java DVD Bounce by ATS/jmx["java.lang:type=Memory","NonHeapMemoryUsage.max"])*{$JMX.NONHEAP.MEM.USAGE.MAX}/100) and last(/Java DVD Bounce by ATS/jmx["java.lang:type=Memory","NonHeapMemoryUsage.max"])>0'
+      name: 'Java DVD Bounce by ATS: Memory: Non-Heap memory usage is high'
+      event_name: 'Java DVD Bounce by ATS: Non-Heap memory usage more than {$JMX.NONHEAP.MEM.USAGE.MAX}% for {$JMX.NONHEAP.MEM.USAGE.TIME}'
+      priority: WARNING
+      tags:
+        - tag: scope
+          value: capacity
+    - uuid: e3f8d061d9f1412ca871d39c72592636
+      expression: 'min(/Java DVD Bounce by ATS/jmx["java.lang:type=OperatingSystem","OpenFileDescriptorCount"],{$JMX.FILE.DESCRIPTORS.TIME})>(last(/Java DVD Bounce by ATS/jmx["java.lang:type=OperatingSystem","MaxFileDescriptorCount"])*{$JMX.FILE.DESCRIPTORS.MAX}/100)'
+      name: 'Java DVD Bounce by ATS: OperatingSystem: Opened file descriptor count is high'
+      event_name: 'Java DVD Bounce by ATS: Open file descriptors more than {$JMX.FILE.DESCRIPTORS.MAX}% of maximum'
+      priority: WARNING
+      tags:
+        - tag: scope
+          value: capacity
+  graphs:
+    - uuid: b823ec94b8734c8a8ee996de44383eff
+      name: 'ClassLoading: Class loader'
+      graph_items:
+        - color: 199C0D
+          item:
+            host: 'Java DVD Bounce by ATS'
+            key: 'jmx["java.lang:type=ClassLoading","TotalLoadedClassCount"]'
+        - sortorder: '1'
+          color: F63100
+          item:
+            host: 'Java DVD Bounce by ATS'
+            key: 'jmx["java.lang:type=ClassLoading","UnloadedClassCount"]'
+        - sortorder: '2'
+          color: 00611C
+          item:
+            host: 'Java DVD Bounce by ATS'
+            key: 'jmx["java.lang:type=ClassLoading","LoadedClassCount"]'
+    - uuid: 40976344dda04c459c7ae346dda8c8ac
+      name: 'OperatingSystem: File descriptors'
+      graph_items:
+        - color: 199C0D
+          item:
+            host: 'Java DVD Bounce by ATS'
+            key: 'jmx["java.lang:type=OperatingSystem","MaxFileDescriptorCount"]'
+        - sortorder: '1'
+          color: F63100
+          item:
+            host: 'Java DVD Bounce by ATS'
+            key: 'jmx["java.lang:type=OperatingSystem","OpenFileDescriptorCount"]'
+    - uuid: bcec61014cc94502b5335a7035582cc5
+      name: 'Simulation: Bounce counters'
+      graph_items:
+        - color: 0075BE
+          item:
+            host: 'Java DVD Bounce by ATS'
+            key: 'jmx["com.atsgroup.dvdbounce:type=Simulation,name=DvdBounce","TotalBounces"]'
+        - sortorder: '1'
+          color: F6A520
+          item:
+            host: 'Java DVD Bounce by ATS'
+            key: 'jmx["com.atsgroup.dvdbounce:type=Simulation,name=DvdBounce","CornerHits"]'
+        - sortorder: '2'
+          color: 00C309
+          item:
+            host: 'Java DVD Bounce by ATS'
+            key: 'jmx["com.atsgroup.dvdbounce:type=Simulation,name=DvdBounce","HitsTop"]'
+        - sortorder: '3'
+          color: 9A36AF
+          item:
+            host: 'Java DVD Bounce by ATS'
+            key: 'jmx["com.atsgroup.dvdbounce:type=Simulation,name=DvdBounce","HitsBottom"]'
+    - uuid: d5ca6b8f11824699bdf9582b9d40d0cb
+      name: 'Simulation: Bounce rate'
+      graph_items:
+        - color: 0075BE
+          item:
+            host: 'Java DVD Bounce by ATS'
+            key: 'jmx["com.atsgroup.dvdbounce:type=Simulation,name=DvdBounce","BounceRate"]'
+    - uuid: 4a073d27a8a346e4a50f22efbea21ad2
+      name: 'Threading: Threads'
+      graph_items:
+        - color: 199C0D
+          item:
+            host: 'Java DVD Bounce by ATS'
+            key: 'jmx["java.lang:type=Threading","PeakThreadCount"]'
+        - sortorder: '1'
+          color: F63100
+          item:
+            host: 'Java DVD Bounce by ATS'
+            key: 'jmx["java.lang:type=Threading","DaemonThreadCount"]'
+        - sortorder: '2'
+          color: 00611C
+          item:
+            host: 'Java DVD Bounce by ATS'
+            key: 'jmx["java.lang:type=Threading","ThreadCount"]'

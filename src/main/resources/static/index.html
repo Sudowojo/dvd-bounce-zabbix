@@ -1,0 +1,558 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>DVD Bounce — Galileo Suite Demo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Roboto:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+  /* ── GPE Design Tokens ── */
+  :root {
+    --gpe-blue:    #0075be;
+    --gpe-blue-1:  #002f4c;
+    --gpe-blue-2:  #004672;
+    --gpe-blue-3:  #005e98;
+    --gpe-blue-5:  #3391cb;
+    --gpe-blue-8:  #e6f1f9;
+    --gpe-green:   #00c309;
+    --gpe-green-1: #004e04;
+    --gpe-green-3: #009c07;
+    --gpe-green-8: #e6f9e6;
+    --gpe-orange:  #f6a520;
+    --gpe-gray-1:  #000000;
+    --gpe-gray-2:  #353E4A;
+    --gpe-gray-3:  #5F6876;
+    --gpe-gray-4:  #9EA4AD;
+    --gpe-gray-5:  #C1C5CC;
+    --gpe-gray-6:  #E3E6EA;
+    --gpe-gray-7:  #F5F6F7;
+    --gpe-gray-8:  #ffffff;
+    --sidebar-navy:    #0a466a;   /* rgb(10, 70, 106) */
+    --sidebar-charcoal: #353E4A;  /* rgb(53, 62, 74) */
+    --sidebar-dark:    #2F3741;   /* rgb(47, 55, 65) */
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--gpe-gray-7);
+    color: var(--gpe-gray-3);
+    font-family: Roboto, Helvetica, Arial, sans-serif;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 0 0 48px;
+    gap: 0;
+  }
+
+  /* ── Top header bar — navy, like the sidebar header ── */
+  header {
+    width: 100%;
+    background: var(--sidebar-navy);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 0 24px;
+    height: 56px;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.25);
+    margin-bottom: 24px;
+  }
+
+  .header-left {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+  }
+
+  /* Left accent bar — like selected nav item */
+  .header-accent {
+    width: 4px;
+    height: 28px;
+    background: var(--gpe-green);
+    border-radius: 2px;
+  }
+
+  header h1 {
+    font-size: 15px;
+    font-weight: 500;
+    color: var(--gpe-gray-5);
+    letter-spacing: 0.02em;
+  }
+
+  header h1 span {
+    color: #ffffff;
+    font-weight: 700;
+  }
+
+  .header-right {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    font-size: 12px;
+    color: rgba(193, 197, 204, 0.6);
+  }
+
+  #status-dot {
+    width: 8px; height: 8px;
+    border-radius: 50%;
+    background: var(--gpe-green);
+    box-shadow: 0 0 5px var(--gpe-green);
+    animation: pulse 2s ease-in-out infinite;
+  }
+
+  @keyframes pulse {
+    0%,100% { opacity: 1; }
+    50%      { opacity: 0.35; }
+  }
+
+  /* ── Page content wrapper ── */
+  .page {
+    width: 100%;
+    max-width: 1040px;
+    padding: 0 20px;
+    display: flex;
+    flex-direction: column;
+    gap: 16px;
+  }
+
+  /* ── Canvas ── */
+  #canvas-wrap {
+    position: relative;
+    width: 800px;
+    height: 600px;
+    background: var(--sidebar-charcoal);
+    border: 1px solid var(--gpe-gray-6);
+    border-top: 3px solid var(--gpe-blue);
+    border-radius: 3px;
+    overflow: hidden;
+    align-self: center;
+    box-shadow: 0 1px 4px rgba(0,0,0,0.12);
+  }
+
+  /* Section label above canvas */
+  .section-label {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--gpe-gray-4);
+    margin-bottom: 4px;
+  }
+
+  #logo {
+    position: absolute;
+    width: 200px;
+    height: 100px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    border-radius: 2px;
+    user-select: none;
+  }
+
+  #logo svg { width: 180px; height: 86px; }
+
+  #corner-flash {
+    position: absolute;
+    inset: 0;
+    border-radius: 3px;
+    pointer-events: none;
+    opacity: 0;
+    transition: opacity 0.05s;
+  }
+
+  /* ── Stats grid ── */
+  #stats {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  .stat-card {
+    background: var(--gpe-gray-8);
+    border: 1px solid var(--gpe-gray-6);
+    border-top: 3px solid var(--gpe-blue);
+    border-radius: 3px;
+    padding: 14px 18px;
+    display: flex;
+    flex-direction: column;
+    gap: 4px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.07);
+  }
+
+  .stat-card.corner-card {
+    border-top-color: var(--gpe-orange);
+  }
+
+  .stat-label {
+    font-size: 11px;
+    font-weight: 500;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    color: var(--gpe-gray-4);
+  }
+
+  .stat-value {
+    font-size: 30px;
+    font-weight: 700;
+    color: var(--gpe-gray-2);
+    letter-spacing: -0.02em;
+    transition: color 0.3s;
+    line-height: 1.1;
+  }
+
+  .stat-sub {
+    font-size: 11px;
+    color: var(--gpe-gray-4);
+  }
+
+  /* ── Wall breakdown ── */
+  #walls {
+    width: 100%;
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 12px;
+  }
+
+  .wall-card {
+    background: var(--gpe-gray-8);
+    border: 1px solid var(--gpe-gray-6);
+    border-radius: 3px;
+    padding: 10px 16px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.07);
+  }
+
+  .wall-label {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--gpe-gray-4);
+  }
+
+  .wall-value {
+    font-size: 20px;
+    font-weight: 700;
+    color: var(--gpe-gray-2);
+  }
+
+  /* ── Footer ── */
+  #footer-info {
+    font-size: 11px;
+    color: var(--gpe-gray-4);
+    text-align: center;
+    padding-top: 4px;
+  }
+
+  #footer-info span { color: var(--gpe-blue); font-weight: 500; }
+
+  /* ── Corner hit flash ── */
+  .flash-green { color: var(--gpe-green-1) !important; }
+
+  /* ── Speed slider ── */
+  #speed-control {
+    width: 100%;
+    background: var(--gpe-gray-8);
+    border: 1px solid var(--gpe-gray-6);
+    border-top: 3px solid var(--gpe-green);
+    border-radius: 3px;
+    padding: 14px 20px;
+    display: flex;
+    align-items: center;
+    gap: 16px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.07);
+  }
+
+  #speed-control .speed-label {
+    font-size: 11px;
+    font-weight: 500;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--gpe-gray-4);
+    white-space: nowrap;
+  }
+
+  #speed-slider {
+    flex: 1;
+    -webkit-appearance: none;
+    appearance: none;
+    height: 4px;
+    border-radius: 2px;
+    background: var(--gpe-gray-6);
+    outline: none;
+    cursor: pointer;
+  }
+  #speed-slider::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--gpe-blue);
+    border: 2px solid var(--gpe-gray-8);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    cursor: pointer;
+    transition: background 0.15s;
+  }
+  #speed-slider::-webkit-slider-thumb:hover {
+    background: var(--gpe-blue-3);
+  }
+  #speed-slider::-moz-range-thumb {
+    width: 18px;
+    height: 18px;
+    border-radius: 50%;
+    background: var(--gpe-blue);
+    border: 2px solid var(--gpe-gray-8);
+    box-shadow: 0 1px 4px rgba(0,0,0,0.2);
+    cursor: pointer;
+  }
+
+  #speed-value {
+    font-size: 15px;
+    font-weight: 700;
+    color: var(--gpe-gray-2);
+    min-width: 44px;
+    text-align: right;
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="header-left">
+    <div class="header-accent"></div>
+    <h1>Galileo Suite &mdash; <span>DVD Bounce Monitor</span></h1>
+  </div>
+  <div class="header-right">
+    <div id="status-dot"></div>
+    <span>LIVE</span>
+  </div>
+</header>
+
+<div class="page">
+
+  <div class="section-label">Simulation</div>
+
+  <div id="canvas-wrap">
+    <div id="logo">
+      <svg viewBox="0 0 200 90" xmlns="http://www.w3.org/2000/svg" fill="currentColor">
+        <text x="10" y="62" font-family="Arial Black, sans-serif" font-size="54"
+              font-weight="900" letter-spacing="-2">DVD</text>
+      </svg>
+    </div>
+    <div id="corner-flash"></div>
+  </div>
+
+  <div class="section-label">Metrics</div>
+
+  <div id="stats">
+    <div class="stat-card">
+      <div class="stat-label">Total Bounces</div>
+      <div class="stat-value" id="s-total">0</div>
+      <div class="stat-sub">all wall hits</div>
+    </div>
+    <div class="stat-card corner-card">
+      <div class="stat-label">Corner Hits</div>
+      <div class="stat-value" id="s-corners">0</div>
+      <div class="stat-sub" id="s-corner-ratio">0.00% of bounces</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Bounce Rate</div>
+      <div class="stat-value" id="s-rate">0.00</div>
+      <div class="stat-sub">per second (10s avg)</div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">Uptime</div>
+      <div class="stat-value" id="s-uptime">0:00</div>
+      <div class="stat-sub">this session</div>
+    </div>
+  </div>
+
+
+  <div id="speed-control">
+    <span class="speed-label">Speed</span>
+    <input type="range" id="speed-slider" min="0.25" max="10" step="0.25" value="1">
+    <span id="speed-value">1.00x</span>
+  </div>
+
+  <div class="section-label">Wall Hits</div>
+
+  <div id="walls">
+    <div class="wall-card">
+      <span class="wall-label">↑ Top</span>
+      <span class="wall-value" id="w-top">0</span>
+    </div>
+    <div class="wall-card">
+      <span class="wall-label">↓ Bottom</span>
+      <span class="wall-value" id="w-bottom">0</span>
+    </div>
+    <div class="wall-card">
+      <span class="wall-label">← Left</span>
+      <span class="wall-value" id="w-left">0</span>
+    </div>
+    <div class="wall-card">
+      <span class="wall-label">→ Right</span>
+      <span class="wall-value" id="w-right">0</span>
+    </div>
+  </div>
+
+  <div id="footer-info">
+    JMX: <span id="jmx-info">com.atsgroup.dvdbounce:type=Simulation,name=DvdBounce</span>
+    &nbsp;|&nbsp; API: <span>/api/state</span>
+    &nbsp;|&nbsp; Velocity: <span id="vel-info">dx=0 dy=0</span>
+  </div>
+
+</div><!-- /.page -->
+
+<script>
+// Logo bounce colors — GPE palette
+const COLORS = [
+  '#0075be', '#00c309', '#f6a520', '#9a36af',
+  '#3391cb', '#33cf3a', '#f8b74d', '#ae5ebf',
+  '#66acd8', '#66db6b', '#fac979', '#c286cf'
+];
+
+const logo         = document.getElementById('logo');
+const cornerFlash  = document.getElementById('corner-flash');
+const sTotal       = document.getElementById('s-total');
+const sCorners     = document.getElementById('s-corners');
+const sCornerRatio = document.getElementById('s-corner-ratio');
+const sRate        = document.getElementById('s-rate');
+const sUptime      = document.getElementById('s-uptime');
+const wTop         = document.getElementById('w-top');
+const wBottom      = document.getElementById('w-bottom');
+const wLeft        = document.getElementById('w-left');
+const wRight       = document.getElementById('w-right');
+const velInfo      = document.getElementById('vel-info');
+
+let colorIdx    = 0;
+let lastCorners = 0;
+let lastBounces = 0;
+
+function scaleCanvas() {
+  const wrap = document.getElementById('canvas-wrap');
+  const maxW = Math.min(window.innerWidth - 40, 1000);
+  const scale = Math.min(1, maxW / 800);
+  wrap.style.width  = (800 * scale) + 'px';
+  wrap.style.height = (600 * scale) + 'px';
+  logo.style.width  = (200 * scale) + 'px';
+  logo.style.height = (100 * scale) + 'px';
+  logo.querySelector('svg').style.width  = (180 * scale) + 'px';
+  logo.querySelector('svg').style.height = (86  * scale) + 'px';
+  return scale;
+}
+
+let canvasScale = scaleCanvas();
+window.addEventListener('resize', () => { canvasScale = scaleCanvas(); });
+
+function formatUptime(ms) {
+  const s = Math.floor(ms / 1000);
+  const m = Math.floor(s / 60);
+  const h = Math.floor(m / 60);
+  if (h > 0) return `${h}:${String(m % 60).padStart(2,'0')}:${String(s % 60).padStart(2,'0')}`;
+  return `${m}:${String(s % 60).padStart(2,'0')}`;
+}
+
+function applyState(d) {
+  logo.style.left = (d.logoX * canvasScale) + 'px';
+  logo.style.top  = (d.logoY * canvasScale) + 'px';
+
+  if (d.totalBounces !== lastBounces) {
+    lastBounces = d.totalBounces;
+    colorIdx = (colorIdx + 1) % COLORS.length;
+    logo.style.color = COLORS[colorIdx];
+  }
+
+  if (d.cornerHits > lastCorners) {
+    lastCorners = d.cornerHits;
+    triggerCornerFlash();
+    flashStat(sCorners);
+  }
+
+  sTotal.textContent       = d.totalBounces.toLocaleString();
+  sCorners.textContent     = d.cornerHits.toLocaleString();
+  sCornerRatio.textContent = d.cornerHitRatio.toFixed(2) + '% of bounces';
+  sRate.textContent        = d.bounceRate.toFixed(2);
+  sUptime.textContent      = formatUptime(d.uptimeMs);
+  wTop.textContent         = d.hitsTop.toLocaleString();
+  wBottom.textContent      = d.hitsBottom.toLocaleString();
+  wLeft.textContent        = d.hitsLeft.toLocaleString();
+  wRight.textContent       = d.hitsRight.toLocaleString();
+  velInfo.textContent      = `dx=${d.velocityX.toFixed(1)} dy=${d.velocityY.toFixed(1)}`;
+}
+
+function triggerCornerFlash() {
+  cornerFlash.style.boxShadow = '0 0 80px 40px #f6a520';
+  cornerFlash.style.opacity   = '1';
+  setTimeout(() => {
+    cornerFlash.style.opacity   = '0';
+    cornerFlash.style.boxShadow = 'none';
+  }, 500);
+}
+
+function flashStat(el) {
+  el.classList.add('flash-green');
+  setTimeout(() => el.classList.remove('flash-green'), 700);
+}
+
+async function poll() {
+  try {
+    const resp = await fetch('/api/state');
+    if (resp.ok) applyState(await resp.json());
+  } catch(e) {
+    document.getElementById('status-dot').style.background = '#ba091f';
+  }
+}
+
+
+// ── Speed slider ──────────────────────────────────────────────────────────────
+const speedSlider = document.getElementById('speed-slider');
+const speedValue  = document.getElementById('speed-value');
+let pendingSpeed  = null;
+let speedTimer    = null;
+
+// When the server gives us a current speed (e.g. after restart), sync the slider
+function syncSlider(multiplier) {
+  speedSlider.value = multiplier;
+  speedValue.textContent = multiplier.toFixed(2) + 'x';
+}
+
+speedSlider.addEventListener('input', () => {
+  const val = parseFloat(speedSlider.value);
+  speedValue.textContent = val.toFixed(2) + 'x';
+  pendingSpeed = val;
+  // Debounce — only send after 150ms of no movement
+  clearTimeout(speedTimer);
+  speedTimer = setTimeout(async () => {
+    try {
+      await fetch('/api/speed', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ multiplier: pendingSpeed })
+      });
+    } catch(e) { /* ignore */ }
+  }, 150);
+});
+
+// Sync slider on first poll
+let sliderSynced = false;
+const _origApplyState = applyState;
+applyState = function(d) {
+  _origApplyState(d);
+  if (!sliderSynced && d.speedMultiplier !== undefined) {
+    syncSlider(d.speedMultiplier);
+    sliderSynced = true;
+  }
+};
+
+setInterval(poll, 100);
+poll();
+</script>
+</body>
+</html>
